@@ -14,7 +14,7 @@ using HarmonyLib;
 using MadIsland.FreeMode;
 namespace FieldKit {
 internal sealed class Options {
-    internal bool Pack,Show,Route,Markers,Tint,Homes,Shortcuts,Menu,Badges,Settlement,Rotation;
+    internal bool Pack,Show,Route,NpcRoute,Markers,Tint,Homes,Shortcuts,Menu,Badges,Settlement,Rotation;
     internal readonly HashSet<int> Private=new HashSet<int>();
     internal Options(ConfigFile config){
         bool B(string key,string desc)=>config.Bind("FieldKit",key,true,desc).Value;
@@ -24,6 +24,7 @@ internal sealed class Options {
         Menu=B("Menu","Увеличить ширину меню и выделить пункты.");
         Shortcuts=B("Shortcuts","Дополнительные клавиши B, J, K, C, N и V.");
         Rotation=B("RotateBuildings","Поворот при установке и переносе. R на 90°, Shift + R на 15°.");
+        NpcRoute=B("NpcDetour","Жители обходят препятствия по дороге к постройкам, рабочим точкам и кроватям на поверхности.");
         Route=B("MouseDetour","Локальный обход препятствий на поверхности при движении мышью.");
         Markers=B("Forage","Левый Alt показывает ресурсы вокруг героя.");
         Tint=B("Variation","Небольшие различия оттенков кустов и камней.");
@@ -36,7 +37,7 @@ internal sealed class Options {
         }
     }
 }
-[BepInPlugin(ModInfo.Id,"Mad Island FieldKit","1.5.0")]
+[BepInPlugin(ModInfo.Id,"Mad Island FieldKit","1.6.0")]
 [BepInDependency("local.madisland.settlement",BepInDependency.DependencyFlags.SoftDependency)]
 public sealed class Plugin:BaseUnityPlugin {
     const string Hash="BEC736197EB114DC62F3C6C4DF5425C58DF9F5456546A05A2112ADAFB2B743DB";

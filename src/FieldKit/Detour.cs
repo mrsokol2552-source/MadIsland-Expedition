@@ -37,7 +37,7 @@ internal sealed class Detour {
         }
         return first==null;
     }
-    bool Footing(Vector3 a,Vector3 b){
+    internal static bool Footing(Vector3 a,Vector3 b){
         var delta=Flat(b-a);
         int steps=Mathf.Clamp(Mathf.CeilToInt(delta.magnitude/.65f),1,22);
         float y=a.y;
