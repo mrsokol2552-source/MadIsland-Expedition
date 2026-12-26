@@ -257,7 +257,12 @@ internal sealed partial class Hud {
         bool alt=s.Config.Markers && Input.GetKey(KeyCode.LeftAlt) && s.G.tmpStage==0 && s.G.tmpHouse==0 && !map && !s.Help &&
            !Play.On(s.U.settingMenu) && !Play.On(s.I.subInventory) && !s.M.buildMN.nowBuild && s.G.pMove.controllable;
         s.Nature.Draw(alt);
-        if(Time.unscaledTime<next)return;
+        bool nowCrafting=Play.On(s.I.craftPanel);
+        if(nowCrafting!=crafting){crafting=nowCrafting;next=0;}
+        if(Time.unscaledTime<next){
+            if(crafting && !s.Help && s.Hints && Last.Length>0)PositionPrompt();
+            return;
+        }
         next=Time.unscaledTime+.09f;
         if(badgesOn)DrawBar();
         if(s.Help || !s.Hints){Toggle(prompt,false);return;}

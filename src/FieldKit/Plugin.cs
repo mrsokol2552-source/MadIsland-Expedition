@@ -35,7 +35,7 @@ internal sealed class Options {
         }
     }
 }
-[BepInPlugin(ModInfo.Id,"Mad Island FieldKit","1.4.0")]
+[BepInPlugin(ModInfo.Id,"Mad Island FieldKit","1.4.1")]
 [BepInDependency("local.madisland.settlement",BepInDependency.DependencyFlags.SoftDependency)]
 public sealed class Plugin:BaseUnityPlugin {
     const string Hash="BEC736197EB114DC62F3C6C4DF5425C58DF9F5456546A05A2112ADAFB2B743DB";

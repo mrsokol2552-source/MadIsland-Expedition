@@ -39,6 +39,38 @@ static class Rules {
         }
         Check(FieldKit.HintLayout.Width(32,142,0)==208 && FieldKit.HintLayout.Width(150,174,290)==288,"hint width");
         Check(FieldKit.HintLayout.Opacity==186,"hint opacity");
+        var panels=new FieldKit.HintLayout.Bounds[4];
+        panels[0]=new FieldKit.HintLayout.Bounds(30/1.6f,88/1.6f,480/1.6f,782/1.6f);
+        float factor=FieldKit.HintLayout.CraftScale(1.6f);
+        Check(Math.Abs(factor-.55f)<.001,"ultrawide craft scale");
+        float cw=224*factor,ch=150*factor;
+        Check(FieldKit.HintLayout.Dock(2150,900,cw,ch,panels,out float px,out float py)
+            && px>panels[0].Right && py+ch<=panels[0].Bottom+.001,"screenshot case");
+        panels[1]=new FieldKit.HintLayout.Bounds(300,40,850,720);
+        Check(FieldKit.HintLayout.Dock(2150,900,cw,ch,panels,out px,out py)
+            && !panels[1].Intersects(px,py,cw,ch),"secondary window");
+        panels[1]=default;
+        panels[0]=new FieldKit.HintLayout.Bounds(1130,100,1400,650);
+        Check(FieldKit.HintLayout.Dock(1410,900,cw,ch,panels,out px,out py)
+            && px+cw<panels[0].X,"craft near right edge");
+        panels[0]=new FieldKit.HintLayout.Bounds(0,0,1410,900);
+        Check(!FieldKit.HintLayout.Dock(1410,900,cw,ch,panels,out px,out py),"no space");
+        foreach(int pixels in new[]{1280,1920,2560,3440,3840}){
+            float screen=pixels==3440?1440:pixels*9f/16;
+            float scale=Math.Min(pixels/1410f,screen/900);
+            float w=pixels/scale,h=screen/scale;
+            float f=FieldKit.HintLayout.CraftScale(scale);
+            for(int i=0;i<21;i++){
+                float left=(w-292)*i/20;
+                panels[0]=new FieldKit.HintLayout.Bounds(left,125,left+292,710);
+                foreach(int rows in new[]{1,3,5}){
+                    float pw=288*f,ph=FieldKit.HintLayout.Height(rows,true)*f;
+                    bool ok=FieldKit.HintLayout.Dock(w,h,pw,ph,panels,out px,out py);
+                    Check(ok && px>=0 && px+pw<=w && py>=0 && py+ph<=h
+                        && !panels[0].Intersects(px,py,pw,ph),"dock bounds and separation");
+                }
+            }
+        }
         Console.WriteLine("Rule assertions passed: "+passed);return 0;
     }
 }

@@ -11,7 +11,7 @@ using UnityEngine.SceneManagement;
 using Job=NPCMove.WorkType;
 
 namespace Settlement {
-[BepInPlugin(Id,"Mad Island Settlement","1.8.0")]
+[BepInPlugin(Id,"Mad Island Settlement","1.8.1")]
 public sealed class Plugin : BaseUnityPlugin {
     const string Id="local.madisland.settlement";
     const string GameHash="BEC736197EB114DC62F3C6C4DF5425C58DF9F5456546A05A2112ADAFB2B743DB";
@@ -34,7 +34,7 @@ public sealed class Plugin : BaseUnityPlugin {
             self=this;
             harmony=new Harmony(Id);
             harmony.PatchAll(typeof(Plugin).Assembly);
-            Logger.LogInfo("Settlement 1.8.0 ready. Adventure only. Interval="+settings.Period);
+            Logger.LogInfo("Settlement 1.8.1 ready. Adventure only. Interval="+settings.Period);
         } catch(Exception ex){Stop(ex);}
     }
     void OnDestroy(){

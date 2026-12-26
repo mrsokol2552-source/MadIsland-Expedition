@@ -67,7 +67,7 @@ Mad Island/
       MadIsland.Settlement/MadIsland.Settlement.dll
 ```
 
-Неправильная вложенность — `BepInEx\BepInEx\plugins` или `Mad Island\MadIsland-Expedition-v1.0.0\BepInEx`.
+Неправильная вложенность — `BepInEx\BepInEx\plugins` или `Mad Island\MadIsland-Expedition-v1.0.1\BepInEx`.
 
 ## 5. Первый запуск
 
@@ -79,7 +79,7 @@ Mad Island/
 Select-String -LiteralPath '.\BepInEx\LogOutput.log' -Pattern 'AutoTools|Settlement|FieldKit|Warning|Error|Exception'
 ```
 
-Нормальные сообщения при установке всех трёх модов включают `Expedition AutoTools ready`, `Settlement 1.8.0 ready`, `FieldKit ready` и после загрузки мира `Adventure controls initialized`. Порядок строк может отличаться. Значение `settlement flags=False` означает, что FieldKit не обнаружил включённый совместимый мод поселений.
+Нормальные сообщения при установке всех трёх модов включают `Expedition AutoTools ready`, `Settlement 1.8.1 ready`, `FieldKit ready` и после загрузки мира `Adventure controls initialized`. Порядок строк может отличаться. Значение `settlement flags=False` означает, что FieldKit не обнаружил включённый совместимый мод поселений.
 
 ## 6. Типичные проблемы
 

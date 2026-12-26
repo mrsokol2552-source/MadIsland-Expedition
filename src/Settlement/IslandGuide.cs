@@ -388,6 +388,7 @@ internal sealed class IslandGuide {
             case 6:return "ПАУЧИЙ ВЕРСТАК";
             case 7:return "ВЕРСТАК МУЖЧИНЫ";
             case 8:return "ВЕРСТАК ИЗ РАСТЕНИЙ";
+            case 12:return "ПОЖИЛАЯ ЖИТЕЛЬНИЦА";
             case 16:return "ВЕРСТАК КЭССИ";
             case 19:return "КУХОННЫЙ СТОЛ";
             case 26:return "ВЕРСТАК ХАОСА";

@@ -6,6 +6,33 @@ using TMPro;
 namespace FieldKit {
 internal sealed partial class Hud {
     internal string Last="";
+    readonly HintLayout.Bounds[] openPanels=new HintLayout.Bounds[4];
+    bool crafting;
+    HintLayout.Bounds PanelBounds(GameObject panel){
+        if(!Play.On(panel) || !(panel.transform is RectTransform rt))return default;
+        rt.GetWorldCorners(world);
+        var parent=rt.GetComponentInParent<Canvas>()?.rootCanvas;
+        var cam=parent && parent.renderMode!=RenderMode.ScreenSpaceOverlay?parent.worldCamera:null;
+        Vector2 a=RectTransformUtility.WorldToScreenPoint(cam,world[0])/Scale;
+        Vector2 b=RectTransformUtility.WorldToScreenPoint(cam,world[2])/Scale;
+        return new HintLayout.Bounds(a.x,H-b.y,b.x,H-a.y);
+    }
+    void PositionPrompt(){
+        float height=prompt.sizeDelta.y;
+        if(!Play.On(s.I.craftPanel)){
+            prompt.localScale=Vector3.one;
+            Position(prompt,HintLayout.Left,HintLayout.Top(H,height));
+            Toggle(prompt,true);return;
+        }
+        openPanels[0]=PanelBounds(s.I.craftPanel);
+        openPanels[1]=PanelBounds(s.I.subInventory);
+        openPanels[2]=PanelBounds(s.I.equipPanel);
+        openPanels[3]=PanelBounds(s.U.propPanel);
+        float factor=HintLayout.CraftScale(Scale);
+        bool show=HintLayout.Dock(W,H,prompt.sizeDelta.x*factor,height*factor,openPanels,out float x,out float y);
+        prompt.localScale=new Vector3(factor,factor,1);
+        Position(prompt,x,y);Toggle(prompt,show);
+    }
     internal void Strip(string title,params string[] list){
         if(list.Length==0 && title==""){Toggle(prompt,false);Last="";return;}
         Last=title+" "+string.Join(" ",list);
@@ -41,8 +68,7 @@ internal sealed partial class Hud {
             Position(cells[n],HintLayout.Padding,y+n*HintLayout.Row);
         }
         prompt.sizeDelta=new Vector2(width,height);
-        Position(prompt,HintLayout.Left,HintLayout.Top(H,height));
-        Toggle(prompt,true);
+        PositionPrompt();
     }
     internal void SlotHint(ItemSlot item){
         if(!item){Strip("");return;}
@@ -77,6 +103,12 @@ internal sealed partial class Hud {
             return false;
         }
         var k=it.itemKey;
+        if(k=="event_rope"){
+            var equip=s.G.CurrentPlayer.equip;
+            bool knife=equip!=null && equip.Length>1 && equip[1] && equip[1].toolType==ItemData.ToolType.Knife;
+            string action=GameManager.selectPlayer==0?"Смените героя на мужчину":knife?"Перережьте верёвку":"Возьмите нож в руку";
+            Strip("Кана   ·   "+action,"F6","Сюжет   ·   К0");return true;
+        }
         if(k=="flag_01" || k=="flag_02"){
             if(s.Config.Settlement && s.G.tmpStage==0 && s.G.tmpHouse==0 && Vector3.Distance(s.G.player.transform.position,it.transform.position)<=8)
                 Strip("Флаг","ЛКМ","Действия","ПКМ","Поселение","M","Карта");
