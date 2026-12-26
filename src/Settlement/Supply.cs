@@ -29,6 +29,12 @@ internal sealed partial class Session {
     static bool Product(ItemSlot x)=>Plain(x) && x.attack==0 &&
         !x.itemKey.StartsWith("animal_",StringComparison.Ordinal);
 
+    // A furnace is a bench with mixed storage, not a producer for hauling
+    // or NPC orders. Only expose its four finished materials to manual recipes.
+    static bool SharedStation(Site s)=>s.Inv.type==InventorySlot.Type.Bench &&
+        (s.Key=="furnace_01" || s.Key.StartsWith("bench_",StringComparison.Ordinal));
+    static bool Smelted(string key)=>key is "ironingot_01" or "goldingot_01" or "glass_01" or "charcoal_01";
+
     // This is a list of live slots, not another inventory. Native recipe checks and consumption
     // must address exactly the same stacks, including each iteration of a batch.
     void AddOutput(InventoryManager inv,List<ItemSlot> slots){
@@ -64,7 +70,8 @@ internal sealed partial class Session {
             return !s.House && region!=null && Region(s.Pos,opt.Radius)==region && Near(s.Pos,p,opt.CraftRadius);
         }
         var sources=surfaceSites.Concat(DepotChests())
-            .Where(s=>(s.Store || s.House || Output(s)) && s.Inv!=inv.tmpSubInventory && Usable(s) && Local(s))
+            .Where(s=>s.Inv!=inv.tmpSubInventory && s.Available && (s.Store || s.House || Output(s) || SharedStation(s)) &&
+                Usable(s) && Local(s))
             .OrderBy(s=>D(p,s.Pos)).ThenBy(s=>s.ID);
         var seen=new HashSet<InventorySlot>();
         var products=new List<ItemSlot>();
@@ -77,13 +84,15 @@ internal sealed partial class Session {
                 continue;
             }
             int before=products.Count;
-            foreach(var slot in s.Inv.slots)if(Product(slot))products.Add(slot);
+            bool furnace=s.Key=="furnace_01";
+            foreach(var slot in s.Inv.slots)
+                if(Product(slot) && (!furnace || Smelted(slot.itemKey)))products.Add(slot);
             if(products.Count>before)producers++;
         }
         // Drain finished production first to make room for the next shift.
         if(products.Count>0)AddOutput(inv,products);
         foreach(var box in boxes)inv.refInventory.Add(box);
-        SupplyHint="Добыча "+producers+"  ·  Сундуки "+boxes.Count;
+        SupplyHint="Станции "+producers+"  ·  Сундуки "+boxes.Count;
     }
 }
 }
