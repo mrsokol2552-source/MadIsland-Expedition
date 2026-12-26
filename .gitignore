@@ -1,0 +1,22 @@
+# Publish by allowlist. No game, profile, test output or compiled plugin is tracked.
+/*
+!/.gitignore
+!/.gitattributes
+!/README.md
+!/CHANGELOG.md
+!/Build.ps1
+!/Package.ps1
+!/src/
+/src/*
+!/src/AutoTools/
+!/src/Settlement/
+!/src/FieldKit/
+/src/*/*
+!/src/*/*.cs
+!/tests/
+/tests/*
+!/tests/Rules.cs
+!/docs/
+/docs/*
+!/docs/*.md
+!/docs/hud.png
