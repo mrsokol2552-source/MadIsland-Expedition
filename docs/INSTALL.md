@@ -68,7 +68,7 @@ Mad Island/
       MadIsland.Settlement/MadIsland.Settlement.dll
 ```
 
-Неправильная вложенность — `BepInEx\BepInEx\plugins` или `Mad Island\MadIsland-Expedition-v1.1.0\BepInEx`.
+Неправильная вложенность — `BepInEx\BepInEx\plugins` или `Mad Island\MadIsland-Expedition-v1.2.0\BepInEx`.
 
 ## 5. Первый запуск
 
@@ -82,9 +82,13 @@ Select-String -LiteralPath '.\BepInEx\LogOutput.log' -Pattern 'AutoSave|AutoTool
 
 Нормальные сообщения при установке всех четырёх модов включают `AutoSave ready`, `Expedition AutoTools ready`, `Settlement 1.8.1 ready`, `FieldKit ready` и после загрузки мира `Adventure controls initialized`. Порядок строк может отличаться. Значение `settlement flags=False` означает, что FieldKit не обнаружил включённый совместимый мод поселений.
 
+### Обновление до 1.2.0
+
+При переходе с 1.1.0 закройте игру и замените только `BepInEx\plugins\MadIsland.FieldKit\MadIsland.FieldKit.dll` одноимённым файлом из архива 1.2.0. Предыдущую DLL храните вне дерева plugins. В логе должна появиться строка `Loading [Mad Island FieldKit 1.5.0]`. При переносе более старых версий можно установить все четыре каталога плагинов из комплекта. Сохраните конфиги и резервную копию прохождения.
+
 ### Как обновить автосохранения или перенести их на другой ПК
 
-При обновлении с 1.0.1 достаточно добавить папку `BepInEx\plugins\MadIsland.AutoSave` из архива 1.1.0 при закрытой игре. Сохранения и настройки заменять не требуется. После первого запуска проверьте наличие четырёх строк «Авто» в конце меню «Загрузить». В логе успешной записи есть строка `AutoSave committed slot` с номером.
+Если к 1.0.1 нужны только автосохранения, достаточно добавить папку `BepInEx\plugins\MadIsland.AutoSave` из архива 1.2.0 при закрытой игре. Сохранения и настройки заменять не требуется. После первого запуска проверьте наличие четырёх строк «Авто» в конце меню «Загрузить». В логе успешной записи есть строка `AutoSave committed slot` с номером.
 
 При переносе закройте игру. Скопируйте каталог `Mad Island_Data\StreamingAssets\XML` с сохранением времени изменения файлов. Перенесите вместе с ним `BepInEx\config\ExpeditionAutoSave` и `BepInEx\config\SettlementOrders`, если последний есть. Не объединяйте две партии с одинаковыми номерами слотов без резервных копий. Если в логе есть `AutoSave skipped unrecognised slot`, загрузите нужные записи и сохраните их в свободные ручные слоты. Выйдите из игры и перенесите мешающие комплекты файлов за пределы игры в отдельный архив. Для номера NN в комплект входят SaveDataNN.xml, SaveViewNN.xml, SaveMapNN.png, SaveImageNN.png и при наличии соответствующие .orders и .owner. Отсутствующие вспомогательные файлы не нужно создавать вручную.
 

@@ -139,7 +139,30 @@ internal sealed partial class Hud {
         if(s.M.buildMN.OwnCheck(it)){Strip("Постройка","ЛКМ","Действия");return true;}
         return false;
     }
-    internal void BuildHint()=>Strip("Строительство","ЛКМ","Поставить","ПКМ","Отмена","Shift","Без привязки");
+    internal void BuildHint(){
+        var mode=s.Placement;
+        if(mode.Removing){Strip("Демонтаж","ЛКМ","Снять","ПКМ","Закончить");return;}
+        string heading=mode.Moving?"Перемещение":"Строительство";
+        if(!s.Config.Rotation || !mode.Active){Strip(heading,"ЛКМ","Поставить","ПКМ","Отмена","Shift","Без привязки");return;}
+        if(mode.Degrees!=0)heading+="  +"+mode.Degrees+"°";
+        Strip(heading,"ЛКМ","Поставить","ПКМ","Отмена","R","Поворот 90°","Shift + R","Поворот 15°","Левый Shift","Без привязки");
+    }
+    bool BuildingButton(Vector2 pointer){
+        if(!Play.On(s.U.buildPanel))return false;
+        bool Over(string name){
+            var button=s.U.buildPanel.transform.Find(name) as RectTransform;
+            return button && button.gameObject.activeInHierarchy && RectTransformUtility.RectangleContainsScreenPoint(button,pointer);
+        }
+        if(Over("RemoveButton")){
+            Strip("Снять в инвентарь","ЛКМ","Снять","Лев. Ctrl + ЛКМ","Режим снятия");return true;
+        }
+        if(Over("MoveButton")){
+            if(s.Config.Rotation)Strip("Перемещение","ЛКМ","Перенести","R","Поворот 90°","Shift + R","Поворот 15°");
+            else Strip("Перемещение","ЛКМ","Перенести");
+            return true;
+        }
+        return false;
+    }
     internal void MapHint(){
         if(s.Config.Settlement)Strip("Карта","ЛКМ","Перейти к флагу","ПКМ","Жители у флага","Колесо","Масштаб","M","Закрыть");
         else Strip("Карта","ЛКМ","Перейти к флагу","M","Закрыть");
@@ -147,6 +170,7 @@ internal sealed partial class Hud {
     internal void Context(bool map,bool alt){
         if(map){MapHint();return;}
         if(s.M.buildMN.nowBuild){BuildHint();return;}
+        if(BuildingButton(Input.mousePosition))return;
         if(alt){Strip("Поиск ресурсов","Alt","Отпустить, чтобы скрыть","ЛКМ","Выбрать объект");return;}
         var pointer=Input.mousePosition;
         if(s.G.OnUI){

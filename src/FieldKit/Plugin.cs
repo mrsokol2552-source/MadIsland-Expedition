@@ -14,7 +14,7 @@ using HarmonyLib;
 using MadIsland.FreeMode;
 namespace FieldKit {
 internal sealed class Options {
-    internal bool Pack,Show,Route,Markers,Tint,Homes,Shortcuts,Menu,Badges,Settlement;
+    internal bool Pack,Show,Route,Markers,Tint,Homes,Shortcuts,Menu,Badges,Settlement,Rotation;
     internal readonly HashSet<int> Private=new HashSet<int>();
     internal Options(ConfigFile config){
         bool B(string key,string desc)=>config.Bind("FieldKit",key,true,desc).Value;
@@ -23,6 +23,7 @@ internal sealed class Options {
         Badges=B("Badges","Показывать клавиши, проценты запасов и часы.");
         Menu=B("Menu","Увеличить ширину меню и выделить пункты.");
         Shortcuts=B("Shortcuts","Дополнительные клавиши B, J, K, C, N и V.");
+        Rotation=B("RotateBuildings","Поворот при установке и переносе. R на 90°, Shift + R на 15°.");
         Route=B("MouseDetour","Локальный обход препятствий на поверхности при движении мышью.");
         Markers=B("Forage","Левый Alt показывает ресурсы вокруг героя.");
         Tint=B("Variation","Небольшие различия оттенков кустов и камней.");
@@ -35,7 +36,7 @@ internal sealed class Options {
         }
     }
 }
-[BepInPlugin(ModInfo.Id,"Mad Island FieldKit","1.4.1")]
+[BepInPlugin(ModInfo.Id,"Mad Island FieldKit","1.5.0")]
 [BepInDependency("local.madisland.settlement",BepInDependency.DependencyFlags.SoftDependency)]
 public sealed class Plugin:BaseUnityPlugin {
     const string Hash="BEC736197EB114DC62F3C6C4DF5425C58DF9F5456546A05A2112ADAFB2B743DB";
@@ -78,6 +79,7 @@ public sealed class Plugin:BaseUnityPlugin {
 }
 internal sealed partial class Play {
     internal readonly ManagersScript M;internal readonly Options Config;
+    internal readonly Placement Placement=new Placement();
     internal readonly Detour Path=new Detour();
     internal readonly Homes Buildings;
     internal readonly Pack Backpack;
@@ -108,6 +110,7 @@ internal sealed partial class Play {
     internal bool CanShow=>!GameManager.nowEvent && !GameManager.eventBattle && !Typing() && !Modal && U.mainCanvasGrp &&
         U.mainCanvasGrp.alpha>.1f && G.CurrentPlayer.dead==0;
     internal void Update(){
+        Placement.Tick(this);
         if(!CanShow){Hide();return;}
         if(!View.Root.activeSelf)View.Root.SetActive(true);
         if(Input.GetKeyDown(KeyCode.F1))Help=!Help;
