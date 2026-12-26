@@ -47,16 +47,16 @@ internal sealed partial class Session {
             c.equip==null || c.equip.Length<2 || !c.equip[1] || c.equip[1].common || M.randChar.NoEquipNPC(c.npcID))return false;
         return true;
     }
-    bool AtRest(CommonStates c){
+    bool AtRest(CommonStates c,bool partner=false){
         var n=c.nMove;
-        return c.water>0 && c.food>0 && !occupied.Contains(c.friendID) && !bookings.Any(x=>x.Person==c) && !Cooling(c) &&
+        return (partner || c.water>0 && c.food>0) && !occupied.Contains(c.friendID) && !bookings.Any(x=>x.Person==c) && !Cooling(c) &&
             n.tmpEnemy==null && n.patrolState==NPCMove.PatrolState.None && n.controlDeliveryRoutine==null &&
             c.sex==CommonStates.SexState.None && (c.maxFaint<=0 || c.faint>0) &&
             (n.actType==NPCMove.ActType.Idle || n.actType==NPCMove.ActType.Travel || n.actType==NPCMove.ActType.Interval || !c.gameObject.activeInHierarchy) &&
             c.anim!=null && c.anim.skeleton!=null;
     }
     sealed class Arsenal {
-        internal List<ItemSlot> Boxes=new List<ItemSlot>(),Materials=new List<ItemSlot>();
+        internal List<ItemSlot> Boxes=new List<ItemSlot>(),HomeBoxes=new List<ItemSlot>(),Materials=new List<ItemSlot>();
         internal HashSet<string> Stations=new HashSet<string>();
         internal int Count(string k)=>Materials.Where(x=>Plain(x) && x.itemKey==k).Sum(x=>x.stack);
     }
@@ -69,6 +69,7 @@ internal sealed partial class Session {
             foreach(var x in s.Inv.slots){
                 if(!x || x.common)continue;
                 if(s.Store)a.Boxes.Add(x);
+                else if(s.House)a.HomeBoxes.Add(x);
                 if(Product(x))a.Materials.Add(x);
             }
         }
@@ -157,7 +158,7 @@ internal sealed partial class Session {
             if(!done)return false;
             if(ready)Spend(ready,1);else Debit(a,bill);
             if(swap)CopyGear(before,back);
-            issued[c]=w.Key;
+            if(!G.IsPlayer(c))issued[c]=w.Key;
             actions.Add((ready?"issue ":"craft ")+w.Key+" #"+c.friendID);
             return true;
         }finally{inv.DestroyCreatedItemSlot(before);inv.DestroyCreatedItemSlot(temp);}
@@ -191,6 +192,67 @@ internal sealed partial class Session {
         }
         return false;
     }
+    // The other protagonist lives in playerCommons, not friendList. Their food and water
+    // may both read zero while the player is away. Location and control still matter.
+    CommonStates WaitingPartner(List<Flag> flags,out Flag camp){
+        camp=null;
+        if(!opt.PartnerWeapons || G.playerCommons==null || !G.CurrentPlayer ||
+           G.player!=G.CurrentPlayer.gameObject || G.menuNPC || GameManager.nowEvent || GameManager.eventBattle ||
+           !Empty(M.inventory.equipSlot) || !Empty(M.inventory.hoverSlot) || !Empty(M.inventory.stockSlot))return null;
+        foreach(var c in G.playerCommons){
+            if(!c || c==G.CurrentPlayer || c.gameObject==G.player || (c.npcID!=0 && c.npcID!=1) ||
+               !Eligible(c) || opt.Locked.Contains(c.friendID) || M.npcMN.follower?.Contains(c)==true ||
+               !c.nMove.enabled || !AtRest(c,true) || c.equip==null || c.equip.Length<=1)continue;
+            var hand=c.equip[1];
+            if(!hand || hand.common)continue;
+            // Native breakage clears the hand. Preserve a depleted entry left by another mod
+            // in the chest on exchange. Never displace a working item chosen by the player.
+            if(!Empty(hand) && !(hand.stack==1 && hand.itemLife<=0 && kit.Any(w=>w.Key==hand.itemKey)))continue;
+            var here=Closest(flags,c.transform.position);
+            if(here==null || Closest(flags,Home(c))!=here)continue;
+            camp=here;
+            return c;
+        }
+        return null;
+    }
+
+    // Consume an existing weapon of ANY allowed rank before considering a recipe.
+    // The kit is ordered by decreasing tier, with preferred weapons first within each tier.
+    bool RearmPartner(CommonStates c,Order o,Arsenal a,CommonStates smith,bool allowCraft){
+        bool swap=!Empty(c.equip[1]);
+        var boxes=a.Boxes.Concat(a.HomeBoxes);
+        foreach(bool existing in new[]{true,false}){
+            if(!existing && !allowCraft)break;
+            foreach(var w in kit){
+                if(w.Level>o.Level)continue;
+                var d=Item(w.Key);
+                if(!d || d.attack<=0 || M.randChar.EquipableNPCCache(w.Key)?.Contains(c.npcID)!=true)continue;
+                ItemSlot stock=null;
+                Dictionary<string,int> bill=null;
+                if(existing){
+                    stock=boxes.Where(x=>x.itemKey==w.Key && x.stack==1 && x.itemLife>0 &&
+                        x.itemLife<=d.itemLife && x.attack==d.attack && x.toolType==d.toolType)
+                        .OrderByDescending(x=>x.itemLife).FirstOrDefault();
+                    if(!stock)continue;
+                }else{
+                    if(w.Station!="" && !a.Stations.Contains(w.Station))continue;
+                    bill=new Dictionary<string,int>();
+                    if(!Plan(a,Recipe(w.Panel,w.Key),1,bill))continue;
+                }
+                var back=swap?(stock??boxes.FirstOrDefault(Empty)):null;
+                if(swap && !back)continue;
+                if(!Issue(c,w,stock,back,a,bill))return false;
+                if(!existing && smith){
+                    RecordNative(smith);simulated[smith.friendID]=Now;
+                }
+                o.Report="Напарник · "+(existing?"со склада":"изготовлено")+" · "+d.GetItemName();
+                return true;
+            }
+        }
+        o.Report=allowCraft?"Напарник · нет оружия или материалов":"Напарник · ждёт мастера";
+        return false;
+    }
+
     bool forgeFailed;
     internal void Armories(){
         if(forgeFailed || Open || G.creative || M.inventory.equipPanel.activeSelf || M.inventory.hoverSlot.gameObject.activeSelf ||
@@ -198,15 +260,20 @@ internal sealed partial class Session {
             M.npcMN.enemyComming==NPCManager.EnemyComming.Assault || !M.craftMN || !M.randChar)return;
         try{
             var flags=Points();
+            var partner=WaitingPartner(flags,out var camp);
             var roster=M.npcMN.friendList.Where(CanArm).GroupBy(c=>c.friendID).Where(g=>g.Count()==1).Select(g=>g.First()).ToList();
             foreach(var f in flags){
                 var o=Policy(f);
                 if(o.Level==0 && !o.Stock)continue;
-                var team=roster.Where(c=>Closest(flags,Home(c))==f && AtRest(c) &&
+                var residents=roster.Where(c=>Closest(flags,Home(c))==f).ToList();
+                var team=residents.Where(c=>AtRest(c) &&
                     (!c.gameObject.activeInHierarchy || Closest(flags,c.transform.position)==f))
                     .OrderBy(c=>Empty(c.equip[1])?0:1).ThenBy(c=>c.friendID).ToList();
-                if(team.Count==0)continue;
+                bool waiting=partner && f==camp && o.Level>0;
+                if(team.Count==0 && !waiting)continue;
                 var a=Stockroom(f,flags);
+                if(waiting && RearmPartner(partner,o,a,team.FirstOrDefault(),team.Count>0 || residents.Count==0))continue;
+                if(team.Count==0)continue;
                 if(a.Boxes.Count==0 && a.Materials.Count==0){o.Report="Нет доступных материалов";continue;}
                 bool done=false;
                 if(o.Level>0)foreach(var c in team)if(Learned(c)?Outfit(c,o,a,false):EquipOne(c,o,a)){

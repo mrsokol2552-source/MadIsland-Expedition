@@ -6,7 +6,7 @@ using UnityEngine;
 namespace Settlement {
 internal sealed class Options {
     internal int Armament,ArmWood,ArmStone,Ingots;
-    internal bool Enabled,Log,Haul,Craft,Fields,Livestock,Repair,Auto,Supply,Idle;
+    internal bool PartnerWeapons,Enabled,Log,Haul,Craft,Fields,Livestock,Repair,Auto,Supply,Idle;
     internal int Period,Radius,Small,Large,CraftRadius,Seeds,WoodMin,WoodMax,StoneMin,StoneMax,IronMin,IronMax,FoodMin,FoodMax;
     internal HashSet<int> Locked,Excluded;
     internal Options(ConfigFile file){
@@ -39,6 +39,7 @@ internal sealed class Options {
         Seeds=N("Jobs","SeedReserve",5,0,999,"Сколько семян каждого вида оставлять на складе при посеве.");
         Livestock=B("Jobs","Farms","Собирать продукцию фермы, птицефермы, ульев и рыбных ловушек, обслуживать животных.");
         Repair=B("Jobs","Repair","Чинить повреждённые защитные объекты за древесину вне штурма.");
+        PartnerWeapons=B("Armory","PartnerWeapons","Выдавать оружие оставшемуся на базе второму герою в пределах ранга флага.");
         Armament=N("Armory","DefaultTier",1,0,4,"Новые базы. 0 отключить, 1 дерево и камень, 2 железо, 3 алмаз, 4 хаос. Меняется у флага.");
         ArmWood=N("Armory","KeepWood",20,0,100000,"Неприкосновенная древесина для оружейной.");
         ArmStone=N("Armory","KeepStone",10,0,100000,"Неприкосновенный камень для оружейной.");
