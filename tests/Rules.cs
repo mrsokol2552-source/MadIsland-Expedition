@@ -24,6 +24,8 @@ static class Rules {
             Check(Math.Abs(Bearing.WorldX((500+x)*.8f,800)-x)<.001 &&
                   Math.Abs(Bearing.WorldZ((500-z)*.8f,800)-z)<.001,"map coordinates");
         }
+        foreach(string kind in new[]{"Weapon","Knife","Bow","Stun"})Check(ToolRules.Combat(kind),"restore "+kind);
+        foreach(string kind in new[]{"Axe","Axe2","Picknaxe","Pickax","Pickax2","None","Shovel","Throwing",""})Check(!ToolRules.Combat(kind),"skip "+kind);
         Check(ToolRules.Classify("res_tree_02")==Job.Chop,"tree");
         Check(ToolRules.Classify("event_rope")==Job.Skip,"event");
         Check(ToolRules.Classify("res_junk")==Job.Mine,"junk");
