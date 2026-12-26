@@ -46,7 +46,7 @@ SHA-256 архива загрузчика, применённого в пров�
 
 1. На странице [Releases](https://github.com/mrsokol2552-source/MadIsland-Expedition/releases/latest) загрузите архив с окончанием `-win-x64.zip`. Рядом опубликован файл SHA-256 архива. Сравните его с результатом `Get-FileHash` до распаковки.
 2. Извлеките архив в отдельную папку. Скопируйте из него каталог `BepInEx` в корень игры с объединением каталогов. Папка с документацией для игры необязательна.
-3. Если ставите комплект выборочно, переносите только выбранные каталоги из `BepInEx\plugins`. Все три плагина можно убрать по отдельности.
+3. Если ставите комплект выборочно, переносите только выбранные каталоги из `BepInEx\plugins`. Все четыре плагина можно убрать по отдельности.
 4. Удалите дубли старых версий из дерева плагинов, предварительно переместив их в резервную папку вне игры. Особое внимание уделите старому AutoTools, у него тот же идентификатор. Два экземпляра в разных подпапках тоже считаются дубликатами.
 
 Итоговая структура для полной установки
@@ -62,12 +62,13 @@ Mad Island/
       BepInEx.dll
       0Harmony.dll
     plugins/
+      MadIsland.AutoSave/MadIsland.AutoSave.dll
       MadIsland.AutoTools/MadIsland.AutoTools.dll
       MadIsland.FieldKit/MadIsland.FieldKit.dll
       MadIsland.Settlement/MadIsland.Settlement.dll
 ```
 
-Неправильная вложенность — `BepInEx\BepInEx\plugins` или `Mad Island\MadIsland-Expedition-v1.0.1\BepInEx`.
+Неправильная вложенность — `BepInEx\BepInEx\plugins` или `Mad Island\MadIsland-Expedition-v1.1.0\BepInEx`.
 
 ## 5. Первый запуск
 
@@ -76,10 +77,18 @@ Mad Island/
 Фрагмент диагностики для PowerShell из корня игры
 
 ```powershell
-Select-String -LiteralPath '.\BepInEx\LogOutput.log' -Pattern 'AutoTools|Settlement|FieldKit|Warning|Error|Exception'
+Select-String -LiteralPath '.\BepInEx\LogOutput.log' -Pattern 'AutoSave|AutoTools|Settlement|FieldKit|Warning|Error|Exception'
 ```
 
-Нормальные сообщения при установке всех трёх модов включают `Expedition AutoTools ready`, `Settlement 1.8.1 ready`, `FieldKit ready` и после загрузки мира `Adventure controls initialized`. Порядок строк может отличаться. Значение `settlement flags=False` означает, что FieldKit не обнаружил включённый совместимый мод поселений.
+Нормальные сообщения при установке всех четырёх модов включают `AutoSave ready`, `Expedition AutoTools ready`, `Settlement 1.8.1 ready`, `FieldKit ready` и после загрузки мира `Adventure controls initialized`. Порядок строк может отличаться. Значение `settlement flags=False` означает, что FieldKit не обнаружил включённый совместимый мод поселений.
+
+### Как обновить автосохранения или перенести их на другой ПК
+
+При обновлении с 1.0.1 достаточно добавить папку `BepInEx\plugins\MadIsland.AutoSave` из архива 1.1.0 при закрытой игре. Сохранения и настройки заменять не требуется. После первого запуска проверьте наличие четырёх строк «Авто» в конце меню «Загрузить». В логе успешной записи есть строка `AutoSave committed slot` с номером.
+
+При переносе закройте игру. Скопируйте каталог `Mad Island_Data\StreamingAssets\XML` с сохранением времени изменения файлов. Перенесите вместе с ним `BepInEx\config\ExpeditionAutoSave` и `BepInEx\config\SettlementOrders`, если последний есть. Не объединяйте две партии с одинаковыми номерами слотов без резервных копий. Если в логе есть `AutoSave skipped unrecognised slot`, загрузите нужные записи и сохраните их в свободные ручные слоты. Выйдите из игры и перенесите мешающие комплекты файлов за пределы игры в отдельный архив. Для номера NN в комплект входят SaveDataNN.xml, SaveViewNN.xml, SaveMapNN.png, SaveImageNN.png и при наличии соответствующие .orders и .owner. Отсутствующие вспомогательные файлы не нужно создавать вручную.
+
+Перед полным удалением AutoSave загрузите нужную запись и сохраните её вручную в свободный слот 01–19. Без DLL штатный список заканчивается на 19. Можно вернуть DLL и снова открыть сохранения. Для отключения только таймера используйте [настройку](CONFIG.md).
 
 ## 6. Типичные проблемы
 

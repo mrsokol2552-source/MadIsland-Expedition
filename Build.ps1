@@ -29,12 +29,12 @@ $out=Join-Path $root 'out'
 if($Test){
  $fx=Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319'
  $exe=Join-Path $out 'CheckRules.exe'
- & $dotnet $compiler.Csc @flags /target:exe "/out:$exe" "/r:$fx\mscorlib.dll" "/r:$fx\System.dll" "$root\src\FieldKit\HintLayout.cs" "$root\src\Settlement\Bearing.cs" "$root\src\AutoTools\ToolRules.cs" "$root\tests\Rules.cs"
+ & $dotnet $compiler.Csc @flags /target:exe "/out:$exe" "/r:$fx\mscorlib.dll" "/r:$fx\System.dll" "$root\src\FieldKit\HintLayout.cs" "$root\src\Settlement\Bearing.cs" "$root\src\AutoTools\ToolRules.cs" "$root\src\AutoSave\Rotation.cs" "$root\tests\AutoSave.cs" "$root\tests\Rules.cs"
  if($LASTEXITCODE -ne 0){throw 'Rule test compilation failed'}
  & $exe
  if($LASTEXITCODE -ne 0){throw 'Rule checks failed'}
 }
-foreach($name in 'Settlement','FieldKit','AutoTools'){
+foreach($name in 'Settlement','FieldKit','AutoTools','AutoSave'){
  $files=@(Get-ChildItem -LiteralPath "$root\src\$name" -File -Filter '*.cs'| Sort-Object Name | ForEach-Object FullName)
  $folder=Join-Path $out "BepInEx\plugins\MadIsland.$name"
  [void][IO.Directory]::CreateDirectory($folder)

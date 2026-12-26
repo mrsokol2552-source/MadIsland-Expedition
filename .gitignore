@@ -8,6 +8,7 @@
 !/Package.ps1
 !/src/
 /src/*
+!/src/AutoSave/
 !/src/AutoTools/
 !/src/Settlement/
 !/src/FieldKit/
@@ -16,6 +17,7 @@
 !/tests/
 /tests/*
 !/tests/Rules.cs
+!/tests/AutoSave.cs
 !/docs/
 /docs/*
 !/docs/*.md

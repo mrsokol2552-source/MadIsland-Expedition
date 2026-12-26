@@ -12,6 +12,7 @@ static class Rules {
         Check(Math.Abs(a-want)<.001 || Math.Abs(a-want)>359.999,"needle angle "+a);
     }
     static int Main(){
+        AutoSaveRules.Run(Check);
         Angle(0,1,0);Angle(1,0,-90);Angle(0,-1,180);Angle(-1,0,90);
         Angle(1,1,-45);Angle(-1,1,45);Angle(1,-1,-135);Angle(-1,-1,135);
         Check(Bearing.Units(3,-4)==Bearing.Arrival,"arrival at 5");
