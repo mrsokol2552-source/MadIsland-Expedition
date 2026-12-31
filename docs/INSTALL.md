@@ -68,7 +68,7 @@ Mad Island/
       MadIsland.Settlement/MadIsland.Settlement.dll
 ```
 
-Неправильная вложенность — `BepInEx\BepInEx\plugins` или `Mad Island\MadIsland-Expedition-v1.4.1\BepInEx`.
+Неправильная вложенность — `BepInEx\BepInEx\plugins` или `Mad Island\MadIsland-Expedition-v1.5.0\BepInEx`.
 
 ## 5. Первый запуск
 
@@ -81,6 +81,12 @@ Select-String -LiteralPath '.\BepInEx\LogOutput.log' -Pattern 'AutoSave|AutoTool
 ```
 
 Нормальные сообщения при установке всех четырёх модов включают `AutoSave ready`, `Expedition AutoTools ready`, `Settlement 1.9.0 ready`, `FieldKit ready` и после загрузки мира `Adventure controls initialized`. Порядок строк может отличаться. Значение `settlement flags=False` означает, что FieldKit не обнаружил включённый совместимый мод поселений.
+
+### Обновление до 1.5.0
+
+Закройте игру и сделайте резервную копию сохранений и конфигурации. Для перехода с 1.4.1 замените только `BepInEx\plugins\MadIsland.FieldKit\MadIsland.FieldKit.dll` одноимённым файлом из архива 1.5.0. Старую DLL оставьте вне папки plugins. С более ранних версий можно обновить сразу все четыре папки модов. Удалять конфиги или начинать заново не требуется.
+
+После запуска проверьте в логе строку `Loading [Mad Island FieldKit 1.7.0]`. В одиночном приключении загрузите сохранение до боя с вождём. [Рамка верёвки](GUIDE.md#кана-и-верёвка-у-вождя) включается сама во время боя. Чтобы отключить её вместе с расширенной областью, при закрытой игре установите `RopeAssist = false` в разделе `[FieldKit]` файла `BepInEx\config\local.madisland.fieldkit.cfg`. Для полного отката верните предыдущую DLL.
 
 ### Обновление до 1.4.1
 

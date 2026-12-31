@@ -14,7 +14,7 @@ using HarmonyLib;
 using MadIsland.FreeMode;
 namespace FieldKit {
 internal sealed class Options {
-    internal bool Pack,Show,Route,NpcRoute,Markers,Tint,Homes,Shortcuts,Menu,Badges,Settlement,Rotation;
+    internal bool Pack,Show,Route,NpcRoute,Markers,Tint,Homes,Shortcuts,Menu,Badges,Settlement,Rotation,RopeAssist;
     internal readonly HashSet<int> Private=new HashSet<int>();
     internal Options(ConfigFile config){
         bool B(string key,string desc)=>config.Bind("FieldKit",key,true,desc).Value;
@@ -23,6 +23,7 @@ internal sealed class Options {
         Badges=B("Badges","Показывать клавиши, проценты запасов и часы.");
         Menu=B("Menu","Увеличить ширину меню и выделить пункты.");
         Shortcuts=B("Shortcuts","Дополнительные клавиши B, J, K, C, N и V.");
+        RopeAssist=B("RopeAssist","Подсветить верёвку у вождя и расширить область ЛКМ при игре мужчиной с ножом.");
         Rotation=B("RotateBuildings","Поворот при установке и переносе. R на 90°, Shift + R на 15°.");
         NpcRoute=B("NpcDetour","Жители обходят препятствия по дороге к постройкам, рабочим точкам и кроватям на поверхности.");
         Route=B("MouseDetour","Локальный обход препятствий на поверхности при движении мышью.");
@@ -37,7 +38,7 @@ internal sealed class Options {
         }
     }
 }
-[BepInPlugin(ModInfo.Id,"Mad Island FieldKit","1.6.0")]
+[BepInPlugin(ModInfo.Id,"Mad Island FieldKit","1.7.0")]
 [BepInDependency("local.madisland.settlement",BepInDependency.DependencyFlags.SoftDependency)]
 public sealed class Plugin:BaseUnityPlugin {
     const string Hash="BEC736197EB114DC62F3C6C4DF5425C58DF9F5456546A05A2112ADAFB2B743DB";
@@ -58,7 +59,7 @@ public sealed class Plugin:BaseUnityPlugin {
         hooks=new Harmony(ModInfo.Id);hooks.PatchAll(typeof(Plugin).Assembly);
         Logger.LogInfo("FieldKit ready; settlement flags="+options.Settlement);
     }
-    void OnDestroy(){if(self==this){self=null;Active=null;hooks?.UnpatchSelf();}}
+    void OnDestroy(){if(self==this){Active?.Rope.Hide();self=null;Active=null;hooks?.UnpatchSelf();}}
     void LateUpdate(){
         if(self!=this)return;
         try{
@@ -80,6 +81,7 @@ public sealed class Plugin:BaseUnityPlugin {
 }
 internal sealed partial class Play {
     internal readonly ManagersScript M;internal readonly Options Config;
+    internal readonly RopeFocus Rope=new RopeFocus();
     internal readonly Placement Placement=new Placement();
     internal readonly Detour Path=new Detour();
     internal readonly Homes Buildings;
@@ -107,12 +109,14 @@ internal sealed partial class Play {
         return selected && selected.activeInHierarchy && (selected.GetComponent<TMP_InputField>() || selected.GetComponent<InputField>());
     }
     internal bool Modal=>On(U.savePanel)||On(U.settingPanel)||On(U.yesNoPanel)||On(U.controlGuidePanel)||On(U.choicesPanel)||On(U.shopPanel)||On(U.editPanel)||On(U.apparelPanel)||On(U.talkPanel);
-    internal void Hide(){if(View.Root)View.Root.SetActive(false);Help=false;Path.Reset();}
+    internal void Hide(){Rope.Hide();HideHud();}
+    void HideHud(){if(View.Root)View.Root.SetActive(false);Help=false;Path.Reset();}
     internal bool CanShow=>!GameManager.nowEvent && !GameManager.eventBattle && !Typing() && !Modal && U.mainCanvasGrp &&
         U.mainCanvasGrp.alpha>.1f && G.CurrentPlayer.dead==0;
     internal void Update(){
         Placement.Tick(this);
-        if(!CanShow){Hide();return;}
+        Rope.Tick(this);
+        if(!CanShow){HideHud();return;}
         if(!View.Root.activeSelf)View.Root.SetActive(true);
         if(Input.GetKeyDown(KeyCode.F1))Help=!Help;
         if(Input.GetKeyDown(KeyCode.F2)){Hints=!Hints;Help=false;}

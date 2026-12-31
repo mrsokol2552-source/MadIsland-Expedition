@@ -40,6 +40,13 @@ internal static class HintLayout {
         }
         x=y=0;return false;
     }
+    // Rope uses screen pixels (origin at the bottom left), independent of the normal HUD.
+    internal static Bounds RopeFrame(float x,float y,float span,float screenHeight,out float scale,out bool below){
+        scale=Math.Max(.8f,Math.Min(1.65f,screenHeight/1080f));
+        float half=58*scale,dy=Math.Max(38*scale,span*.5f+9*scale);
+        below=y+dy+26*scale>screenHeight;
+        return new Bounds(x-half,y-dy-(below?26*scale:0),x+half,y+dy+(below?0:26*scale));
+    }
     internal static float Height(int count,bool heading)=>2*Padding+Row*count+(heading?Header:0);
     internal static float Top(float screen,float height)=>Math.Max(8,Math.Min(screen-8-height,screen*.54f-height*.5f));
     internal static float Width(float key,float text,float title)=>

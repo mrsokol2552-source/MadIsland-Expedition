@@ -34,6 +34,10 @@ static class Rules {
         Check(ToolRules.CanMine(Job.HardOre,"Pickax2"),"strong tool");
         Check(ToolRules.CanMine(Job.Mine,"Picknaxe") && !ToolRules.CanMine(Job.Mine,"Axe"),"mixed tools");
         foreach(int height in new[]{720,900,1080,1440,2160}){
+            var frame=FieldKit.HintLayout.RopeFrame(300,height/2,110,height,out float scale,out bool below);
+            Check(!below && frame.X<260 && frame.Right>340 && frame.Y<height/2-55 && frame.Bottom>height/2+55+26*scale,"rope padding and label");
+            frame=FieldKit.HintLayout.RopeFrame(300,height-45,65,height,out scale,out below);
+            Check(below && frame.Bottom>=height-45 && frame.Y<height-45-38*scale-25*scale,"rope label flips near top");
             for(int rows=1;rows<=5;rows++){
                 float h=FieldKit.HintLayout.Height(rows,true);
                 float y=FieldKit.HintLayout.Top(height,h);
