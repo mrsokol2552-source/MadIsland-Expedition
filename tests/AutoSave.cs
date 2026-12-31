@@ -4,6 +4,12 @@ using Expedition.AutoSave;
 
 internal static class AutoSaveRules {
     internal static void Run(Action<bool,string> check){
+        check(SaveLabel.Duration(0)=="00h00m00s","zero");
+        check(SaveLabel.Duration(12453.745845699857)=="03h27m34s","native seconds");
+        check(SaveLabel.Duration(3599.6)=="01h00m00s","round once");
+        check(SaveLabel.Duration(360061)=="100h01m01s","total hours");
+        foreach(double bad in new[]{-1,double.NaN,double.PositiveInfinity,double.MaxValue})
+            check(SaveLabel.Duration(bad)=="—","invalid time");
         var clock=new Clock();
         check(!clock.Advance(299.75),"no early autosave");
         check(clock.Advance(.25),"300 seconds");
@@ -15,6 +21,21 @@ internal static class AutoSaveRules {
         Directory.CreateDirectory(dir);
         try{
             string body(int n)=>Path.Combine(dir,"SaveData"+n.ToString("00")+".xml");
+            check(SaveLabel.Text(dir,20)=="Авто 20\nСвободно","free label");
+            string preview=Path.Combine(dir,"SaveView20.xml");
+            File.WriteAllText(body(20),"<SaveDataBase><save><SaveEntry><baseSave><playTime>42.51</playTime><dayCount>7</dayCount></baseSave></SaveEntry></save>"+new string(' ',100000)+"</SaveDataBase>");
+            string title()=>SaveLabel.Text(dir,20);
+            check(title().EndsWith("\nPlayTime:00h00m43s"),"missing view, bounded fallback");
+            File.WriteAllText(preview,"<SaveView><dayCount>11</dayCount><playTime>12453.75</playTime></SaveView>");
+            var lines=title().Split('\n');
+            check(lines.Length==3 && lines[0]=="Авто 20 · День 11" && lines[2]=="PlayTime:03h27m34s","preview in three lines");
+            foreach(string invalid in new[]{"<broken","<SaveView><playTime>NaN</playTime><dayCount>7</dayCount></SaveView>","<SaveView><dayCount>7</dayCount></SaveView>"}){
+                File.WriteAllText(preview,invalid);
+                check(title().EndsWith("\nPlayTime:00h00m43s"),"damaged or incomplete view");
+            }
+            File.WriteAllText(body(20),"<broken");
+            check(title().EndsWith("\nPlayTime:—"),"no invented play time");
+            File.Delete(preview);File.Delete(body(20));
             var store=new Rotation(dir,dir);
             for(int id=0;id<20;id++){
                 File.WriteAllText(body(id),"user "+id);

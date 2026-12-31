@@ -13,7 +13,7 @@ foreach($mod in 'AutoTools','FieldKit','Settlement','AutoSave'){
 foreach($file in 'README.md','CHANGELOG.md','docs/INSTALL.md','docs/GUIDE.md','docs/SETTLEMENT.md','docs/CONFIG.md','docs/DEVELOPMENT.md','docs/TESTING.md','docs/hud.png'){
  $files[$file]=Join-Path $root $file
 }
-$release=Join-Path $root 'out\MadIsland-Expedition-v1.4.0-win-x64.zip'
+$release=Join-Path $root 'out\MadIsland-Expedition-v1.4.1-win-x64.zip'
 $checks=foreach($key in $files.Keys){
  $f=Get-Item -LiteralPath $files[$key]
  if($f.LinkType -or $f.PSIsContainer -or !$f.Length){throw "Unexpected release file $key"}

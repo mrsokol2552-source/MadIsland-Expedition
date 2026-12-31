@@ -1,7 +1,6 @@
 using System;
 using System.Collections;
 using System.IO;
-using System.Xml;
 using HarmonyLib;
 using UnityEngine;
 using UnityEngine.UI;
@@ -42,19 +41,7 @@ internal static class Slots {
     }
     static void Label(GameObject go,int id){
         var label=go.GetComponentInChildren<Text>(true);
-        if(!label)return;
-        string head="Авто "+id;
-        string dir=Path.Combine(Application.streamingAssetsPath,"XML");
-        string data=Path.Combine(dir,"SaveData"+id+".xml");
-        if(!File.Exists(data)){label.text=head+"\nСвободно";return;}
-        string date=File.GetLastWriteTime(data).ToString("dd.MM.yyyy HH:mm:ss");
-        string day="";
-        try{
-            using(var view=XmlReader.Create(Path.Combine(dir,"SaveView"+id+".xml"),new XmlReaderSettings{DtdProcessing=DtdProcessing.Prohibit,MaxCharactersInDocument=16384})){
-                if(view.ReadToFollowing("dayCount"))day="\nДень "+view.ReadElementContentAsInt();
-            }
-        }catch(Exception){/* A missing preview must not prevent loading the world. */}
-        label.text=head+"\n"+date+day;
+        if(label)label.text=SaveLabel.Text(Path.Combine(Application.streamingAssetsPath,"XML"),id);
     }
 
     [HarmonyPatch(typeof(SaveManager),nameof(SaveManager.SaveTextChange)),HarmonyPostfix]
